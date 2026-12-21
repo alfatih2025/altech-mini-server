@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1c">
+    <title>ALTECH HOME SERVER</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #080f1c;
+            color: #e5edf7;
+            font-family: Arial, sans-serif;
+            padding: 22px;
+        }
+        .container { max-width: 1200px; margin: auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .brand h1 { font-size: 25px; letter-spacing: 2px; }
+        .brand p { color: #8494a9; margin-top: 7px; font-size: 13px; }
+        .online, .offline {
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .online { color: #31e6a0; background: #10352d; }
+        .offline { color: #ff7777; background: #421e25; }
+        .section-title { font-size: 16px; margin: 28px 0 15px; }
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .card, .chart-card, .info-card {
+            background: #101c2d;
+            border: 1px solid #1d3047;
+            border-radius: 13px;
+            padding: 20px;
+            min-width: 0;
+        }
+        .card p { color: #8fa2ba; font-size: 12px; }
+        .card h2 { font-size: 27px; margin: 12px 0 5px; }
+        .card small { color: #72869f; }
+        .charts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .chart-card h3 { font-size: 15px; margin-bottom: 5px; }
+        .chart-card > p { color: #8192aa; font-size: 11px; margin-bottom: 15px; }
+        .chart-wrapper { height: 230px; position: relative; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .info-card h3 { margin-bottom: 16px; font-size: 15px; }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #203047;
+            font-size: 12px;
+        }
+        .info-row:last-child { border-bottom: 0; }
+        .info-row span:first-child { color: #91a2b8; }
+        .info-row span:last-child { text-align: right; overflow-wrap: anywhere; }
+        .service-online { color: #31e6a0; }
+        .service-offline { color: #ff7777; }
+        .muted { color: #72869f; }
+        footer { color: #657891; text-align: center; margin-top: 35px; font-size: 11px; line-height: 1.6; }
+        @media (max-width: 800px) {
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            .charts { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 450px) {
+            body { padding: 13px; }
+            .card, .chart-card, .info-card { padding: 14px; }
+            .card h2 { font-size: 22px; }
+            .chart-wrapper { height: 200px; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand">
+            <h1>ALTECH <span style="color:#31e6a0">SERVER</span></h1>
+            <p>Personal Server Monitoring System</p>
+        </div>
+        <div id="connectionStatus" class="online">● CONNECTING</div>
+    </header>
+
+    <h2 class="section-title">System Overview</h2>
+    <div class="cards">
+        <div class="card">
+            <p>CPU USAGE</p>
+            <h2 id="cpuValue">--%</h2>
+            <small id="cpuCores">CPU Cores: --</small>
+        </div>
+        <div class="card">
+            <p>RAM USAGE</p>
+            <h2 id="ramValue">--%</h2>
+            <small id="ramInfo">-- / -- MB</small>
+        </div>
+        <div class="card">
+            <p>STORAGE USAGE</p>
+            <h2 id="storageValue">--%</h2>
+            <small id="storageInfo">-- / -- GB</small>
+        </div>
+        <div class="card">
+            <p>SERVER UPTIME</p>
+            <h2 id="uptimeValue">--</h2>
+            <small>System uptime</small>
+        </div>
+    </div>
+
+    <h2 class="section-title">Real-Time Performance</h2>
+    <div class="charts">
+        <div class="chart-card">
+            <h3>CPU Performance</h3>
+            <p>Processor usage over time (%)</p>
+            <div class="chart-wrapper"><canvas id="cpuChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>Memory Performance</h3>
+            <p>RAM consumption over time (%)</p>
+            <div class="chart-wrapper"><canvas id="ramChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>Storage Performance</h3>
+            <p>Storage consumption over time (%)</p>
+            <div class="chart-wrapper"><canvas id="storageChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3>Network Traffic</h3>
+            <p>Download RX and upload TX (KB/s)</p>
+            <div class="chart-wrapper"><canvas id="networkChart"></canvas></div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Device Information</h2>
+    <div class="info-grid">
+        <div class="info-card">
+            <h3>Hardware &amp; System</h3>
+            <div class="info-row"><span>Device</span><span id="deviceModel">--</span></div>
+            <div class="info-row"><span>Platform</span><span id="platform">--</span></div>
+            <div class="info-row"><span>Architecture</span><span id="architecture">--</span></div>
+            <div class="info-row"><span>Node.js</span><span id="nodeVersion">--</span></div>
+            <div class="info-row"><span>Last Update</span><span id="lastUpdate">--</span></div>
+        </div>
+        <div class="info-card">
+            <h3>Network Information</h3>
+            <div class="info-row"><span>Connection</span><span id="networkType">--</span></div>
+            <div class="info-row"><span>Interface</span><span id="networkInterface">--</span></div>
+            <div class="info-row"><span>IP Address</span><span id="networkIP">--</span></div>
+            <div class="info-row"><span>Download</span><span id="downloadSpeed">--</span></div>
+            <div class="info-row"><span>Upload</span><span id="uploadSpeed">--</span></div>
+        </div>
+        <div class="info-card">
+            <h3>Network Data Usage</h3>
+            <div class="info-row"><span>Total Download</span><span id="downloadTotal">--</span></div>
+            <div class="info-row"><span>Total Upload</span><span id="uploadTotal">--</span></div>
+        </div>
+        <div class="info-card">
+            <h3>Server Services</h3>
+            <div class="info-row"><span>Nginx</span><span id="nginxStatus">--</span></div>
+            <div class="info-row"><span>Node.js</span><span id="nodeStatus">--</span></div>
+            <div class="info-row"><span>SSH</span><span id="sshStatus">--</span></div>
+            <div class="info-row"><span>Cloudflare</span><span id="cloudflareStatus">--</span></div>
+        </div>
+    </div>
+
+    <footer>
+        ALTECH HOME SERVER · SYSTEM MONITORING<br>
+        Refresh interval: 3 seconds · Chart history: last 40 readings
+    </footer>
+</div>
+
+<script>
+'use strict';
+
+const MAX_POINTS = 40;
+const REFRESH_INTERVAL_MS = 3000;
+const charts = {};
+
+function createLineChart(canvasId, label, borderColor, fillColor, yMax = undefined) {
+    return new Chart(document.getElementById(canvasId), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label,
+                data: [],
+                borderColor,
+                backgroundColor: fillColor,
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3,
+                pointRadius: 1.5,
+                pointHoverRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: {
+                legend: { labels: { color: '#9aacc3' } }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#71839b', maxTicksLimit: 6 },
+                    grid: { color: '#1d3047' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ...(yMax === undefined ? {} : { max: yMax }),
+                    ticks: { color: '#71839b' },
+                    grid: { color: '#1d3047' }
+                }
+            }
+        }
+    });
+}
+
+function createNetworkChart() {
+    return new Chart(document.getElementById('networkChart'), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Download RX', data: [], borderColor: '#31e6a0',
+                    backgroundColor: '#31e6a022', fill: false,
+                    tension: 0.3, borderWidth: 2, pointRadius: 1.5
+                },
+                {
+                    label: 'Upload TX', data: [], borderColor: '#45a6ff',
+                    backgroundColor: '#45a6ff22', fill: false,
+                    tension: 0.3, borderWidth: 2, pointRadius: 1.5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: { legend: { labels: { color: '#9aacc3' } } },
+            scales: {
+                x: {
+                    ticks: { color: '#71839b', maxTicksLimit: 6 },
+                    grid: { color: '#1d3047' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#71839b' },
+                    grid: { color: '#1d3047' }
+                }
+            }
+        }
+    });
+}
+
+function trimChart(chart) {
+    while (chart.data.labels.length > MAX_POINTS) {
+        chart.data.labels.shift();
+        chart.data.datasets.forEach(dataset => dataset.data.shift());
+    }
+}
+
+function addSinglePoint(chart, label, value) {
+    chart.data.labels.push(label);
+    chart.data.datasets[0].data.push(value);
+    trimChart(chart);
+    chart.update('none');
+}
+
+function addNetworkPoint(label, rx, tx) {
+    charts.network.data.labels.push(label);
+    charts.network.data.datasets[0].data.push(rx);
+    charts.network.data.datasets[1].data.push(tx);
+    trimChart(charts.network);
+    charts.network.update('none');
+}
+
+function setText(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+function formatMB(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '--';
+    return number >= 1024
+        ? (number / 1024).toFixed(2) + ' GB'
+        : number.toFixed(2) + ' MB';
+}
+
+function formatSpeed(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '--';
+    return number >= 1024
+        ? (number / 1024).toFixed(2) + ' MB/s'
+        : number.toFixed(2) + ' KB/s';
+}
+
+function setService(id, status) {
+    const element = document.getElementById(id);
+    const normalized = String(status || 'unknown').toLowerCase();
+    element.textContent = normalized.toUpperCase();
+    element.className = normalized === 'online'
+        ? 'service-online'
+        : 'service-offline';
+}
+
+function updateConnection(isOnline, message) {
+    const element = document.getElementById('connectionStatus');
+    element.textContent = isOnline ? '● SERVER ONLINE' : '● API DISCONNECTED';
+    element.className = isOnline ? 'online' : 'offline';
+    if (message) element.title = message;
+}
+
+async function updateDashboard() {
+    try {
+        const response = await fetch('/api/metrics', { cache: 'no-store' });
+        if (!response.ok) throw new Error('API HTTP ' + response.status);
+
+        const data = await response.json();
+        const now = new Date();
+        const timeLabel = now.toLocaleTimeString('id-ID', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+
+        // CPU
+        const cpu = data.cpu?.usagePercent;
+        setText('cpuValue', Number.isFinite(cpu) ? cpu.toFixed(2) + '%' : '--%');
+        setText('cpuCores', 'CPU Cores: ' + (data.device?.cpuCores ?? '--'));
+        if (Number.isFinite(cpu)) addSinglePoint(charts.cpu, timeLabel, cpu);
+
+        // RAM
+        const ram = data.memory?.usagePercent;
+        setText('ramValue', Number.isFinite(ram) ? ram.toFixed(2) + '%' : '--%');
+        setText('ramInfo', `${data.memory?.usedMB ?? '--'} / ${data.memory?.totalMB ?? '--'} MB`);
+        if (Number.isFinite(ram)) addSinglePoint(charts.ram, timeLabel, ram);
+
+        // Storage
+        const storage = data.storage?.usagePercent;
+        setText('storageValue', Number.isFinite(storage) ? storage.toFixed(2) + '%' : '--%');
+        setText('storageInfo', `${data.storage?.usedGB ?? '--'} / ${data.storage?.totalGB ?? '--'} GB`);
+        if (Number.isFinite(storage)) addSinglePoint(charts.storage, timeLabel, storage);
+
+        // Uptime
+        setText('uptimeValue', data.uptime?.formatted ?? '--');
+
+        // Network
+        const network = data.network || {};
+        const rx = Number(network.rxSpeedKBps) || 0;
+        const tx = Number(network.txSpeedKBps) || 0;
+        setText('networkType', network.type ?? '--');
+        setText('networkInterface', network.interface ?? '--');
+        setText('networkIP', network.ip ?? '--');
+        setText('downloadSpeed', formatSpeed(rx));
+        setText('uploadSpeed', formatSpeed(tx));
+        setText('downloadTotal', formatMB(network.rxTotalMB));
+        setText('uploadTotal', formatMB(network.txTotalMB));
+        addNetworkPoint(timeLabel, rx, tx);
+
+        // Device
+        setText('deviceModel', data.device?.model ?? '--');
+        setText('platform', data.device?.platform ?? '--');
+        setText('architecture', data.device?.architecture ?? '--');
+        setText('nodeVersion', data.device?.nodeVersion ?? '--');
+        setText('lastUpdate', now.toLocaleTimeString('id-ID'));
+
+        // Services
+        setService('nginxStatus', data.services?.nginx);
+        setService('nodeStatus', data.services?.node);
+        setService('sshStatus', data.services?.ssh);
+        setService('cloudflareStatus', data.services?.cloudflared);
+
+        updateConnection(true);
+    } catch (error) {
+        console.error('Monitoring error:', error);
+        updateConnection(false, error.message);
+    }
+}
+
+function initializeDashboard() {
+    if (typeof Chart === 'undefined') {
+        updateConnection(false, 'Chart.js CDN gagal dimuat. Periksa koneksi internet.');
+        console.error('Chart.js is unavailable. Check internet/CDN access.');
+        return;
+    }
+
+    charts.cpu = createLineChart('cpuChart', 'CPU Usage', '#31e6a0', '#31e6a022', 100);
+    charts.ram = createLineChart('ramChart', 'RAM Usage', '#45a6ff', '#45a6ff22', 100);
+    charts.storage = createLineChart('storageChart', 'Storage Usage', '#bd87ff', '#bd87ff22', 100);
+    charts.network = createNetworkChart();
+
+    updateDashboard();
+    window.setInterval(updateDashboard, REFRESH_INTERVAL_MS);
+}
+
+initializeDashboard();
+</script>
+</body>
+</html>

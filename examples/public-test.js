@@ -1,7 +1,7 @@
 'use strict';
 
 // Optional smoke-test origin for a Cloudflare Quick Tunnel.
-// This is separate from the ALTECH dashboard and does not expose /api/metrics.
+// This is separate from the monitoring dashboard and does not expose /api/metrics.
 const http = require('node:http');
 
 const server = http.createServer((req, res) => {
@@ -11,12 +11,11 @@ const server = http.createServer((req, res) => {
     });
 
     res.end(
-        'ALTECH HOME SERVER\n' +
-        'Cloudflare Tunnel Test: SUCCESS\n' +
-        'Origin: OPPO CPH2015\n'
+        'Monitoring Server\n' +
+        'Tunnel Test: SUCCESS\n'
     );
 });
 
 server.listen(8081, '127.0.0.1', () => {
-    console.log('ALTECH public test server running on port 8081');
+    console.log('Public test server running on port 8081');
 });

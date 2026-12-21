@@ -2,7 +2,8 @@
   "name": "altech-home-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Termux-based personal server and system monitoring dashboard for OPPO CPH2015.",
+  "description": "Node.js system monitoring API and dashboard for Termux and Linux.",
+  "license": "MIT",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

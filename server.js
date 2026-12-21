@@ -8,6 +8,7 @@ const { execFileSync } = require('node:child_process');
 // Keep the API on loopback. Nginx proxies /api/ requests to this service.
 const HOST = '127.0.0.1';
 const PORT = 3000;
+const DEVICE_MODEL = process.env.DEVICE_MODEL || 'Perangkat umum';
 
 // ==================================
 // CPU MONITORING
@@ -327,8 +328,8 @@ const server = http.createServer((req, res) => {
             return respond(res, {
                 server: 'ALTECH HOME SERVER',
                 device: {
-                    model: 'OPPO CPH2015',
-                    platform: 'Android',
+                    model: DEVICE_MODEL,
+                    platform: os.platform(),
                     architecture: process.arch,
                     nodeVersion: process.version,
                     cpuCores: getCpuCores()

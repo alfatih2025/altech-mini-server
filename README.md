@@ -1,4 +1,4 @@
-# ALTECH HOME SERVER
+# ALTECH MINI SERVER
 
 Server lokal dan dasbor pemantauan sistem berbasis Node.js. Proyek ini dapat dijalankan di Android melalui Termux atau pada lingkungan Linux yang menyediakan alat sistem yang diperlukan.
 

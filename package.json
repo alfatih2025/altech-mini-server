@@ -2,11 +2,11 @@
   "name": "altech-home-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Node.js system monitoring API and dashboard for Termux and Linux.",
+  "description": "Rust system monitoring API and dashboard for Termux and Linux.",
   "license": "MIT",
-  "main": "server.js",
+  "main": "src/main.rs",
   "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js"
+    "start": "cargo run --release",
+    "build": "cargo build --release"
   }
 }
